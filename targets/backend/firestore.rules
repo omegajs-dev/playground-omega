@@ -1,0 +1,29 @@
+// YOUR Firestore rules, the SOURCE: `omega build` compiles them with the framework half,
+// node_modules/@omega.js/backend/templates/firestore.framework.rules, into dist/firestore.rules.
+// MERGE-BY-MATCH: your block on a framework path ANDs onto each op both declare. Users:
+//   allow create, update: if isUser(uid) && !isWritingFrameworkField() && (!isWritingAny(['xp']) && isEmailVerified());
+// Helpers: isAuthenticated() isUser(id) isOwner() isAdmin() isEmailVerified() isWritingAny(list)
+// isWritingField(f) isCreatingField(f) isUpdatingField(f) getAuthUid() getAuthEmail() getRoles()
+// getExistingData() getIncomingData(). TOP-LEVEL: protecting `xp.total` means listing `'xp'`.
+// Ops and costs: @omega.js/manager/docs/backend/index.md § Firestore rules: compiled, not managed.
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ─── Your rules ──────────────────────────────────────────────────────────
+
+    // Notes, the playground's example feature. A note is readable and deletable
+    // by its owner alone (isOwner() reads the STORED owner once the doc
+    // exists); a create or update must name the caller as the owner, so a note
+    // can never be written into, or handed to, another account.
+    match /notes/{id} {
+      allow read, delete: if isOwner();
+      allow create, update: if isOwner() && isUser(getIncomingData().get('owner', null));
+    }
+
+    // users/{uid}.notes is the counter the notes/on-create event keeps: server-
+    // written only (the Admin SDK bypasses rules), so the owner may not write it.
+    match /users/{userId} {
+      allow create, update: if !isWritingAny(['notes']);
+    }
+  }
+}
