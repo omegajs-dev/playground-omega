@@ -40,6 +40,23 @@
         }
       }
     },
+    "marketing": {
+      "campaigns": {
+        "providers": {
+          "sendgrid": {
+            "groups": {
+              "orders": 16223,
+              "hello": 35092,
+              "account": 25927,
+              "marketing": 25928,
+              "security": 35093,
+              "newsletter": 28096,
+              "internal": 35094
+            }
+          }
+        }
+      }
+    },
     "monitoring": {
       "providers": {
         "sentry": {
